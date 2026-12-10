@@ -1,9 +1,9 @@
 ---
-name: audit-codebase
-description: Audit a codebase at a user-selected revision or scope, investigate candidate defects, and report evidence, impact, and conditional fix priorities. Use for repository audits, checks such as implicit state machines, or re-evaluating audit findings. The workflow produces an audit report without implementing product fixes.
+name: bug-pattern-audit
+description: Audit a codebase for recurring bug patterns at a user-selected revision or scope, investigate candidate defects, and report evidence, impact, and conditional fix priorities. Use for repository audits, checks such as implicit state machines, or re-evaluating audit findings. The workflow produces an audit report without implementing product fixes.
 ---
 
-# Codebase audit
+# Bug Pattern Audit
 
 Examine the full selected scope for each selected category, investigate the basis for each finding, and prepare a report. Write in the user's language.
 
