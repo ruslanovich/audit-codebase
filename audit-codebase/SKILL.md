@@ -3,82 +3,82 @@ name: audit-codebase
 description: Audit a codebase at a user-selected revision or scope, investigate candidate defects, and report evidence, impact, and conditional fix priorities. Use for repository audits, checks such as implicit state machines, or re-evaluating audit findings. The workflow produces an audit report without implementing product fixes.
 ---
 
-# Аудит кодовой базы
+# Codebase audit
 
-Проведи исчерпывающую проверку выбранной области по выбранным категориям, проверяй обоснованность находок и подготовь отчёт. Пиши на языке пользователя.
+Examine the full selected scope for each selected category, investigate the basis for each finding, and prepare a report. Write in the user's language.
 
-Если запрос касается пересмотра существующих находок, используй исходный отчёт, новые сведения и адресные проверки как область задачи. Полный аудит выполняй, когда он входит в запрос. Оценку отчёта без исходников обозначай как проверку его обоснований.
+When asked to reassess existing findings, use the original report, new information, and targeted checks to define the scope. Perform a full audit when the request calls for one. If you have only the report, describe your work as a review of the reasoning behind its findings.
 
-## Общие правила
+## General rules
 
-- Работай в режиме аудита: исследуй код и допускай изолированные проверки. Исправления продуктового кода выполняются отдельной задачей. Использование конкретного режима интерфейса агента не требуется.
-- Используй доступные инструменты и соблюдай действующие инструкции проекта. Для статического аудита достаточно чтения и поиска по коду; команды, браузер, коннекторы и дополнительные агенты используй по необходимости и доступности.
-- Выполняй проверки изолированно. Допускаются временные проверочные файлы и тестовые данные; сохраняй пользовательские изменения. На предоставленных dev/test-стендах соблюдай разрешённые действия и изолируй данные и внешние эффекты. Развёртывания, миграции и перенастройка общих сред требуют отдельного разрешения, если оно ещё не предоставлено.
-- Наличие конструкции из каталога само по себе не доказывает дефект. Обосновывай нарушение ожидаемого поведения и достижимость условий, проверяй связанные защитные механизмы.
-- Разделяй доказанность, серьёзность последствий и приоритет исправления. Неизвестные условия указывай явно; приоритет может быть условным или неопределённым.
-- Проверяй одну категорию за раз во всей выбранной области. Не ограничивай аудит выборкой или заданным числом находок. Отсутствие находок допустимо; непроверенные участки отражай в покрытии.
+- Work as an auditor. Inspect the code and use isolated checks where appropriate. Product fixes are a separate task. The audit can run in any suitable agent interface mode.
+- Use the tools available to you and follow the applicable project instructions. Reading and searching the source is sufficient for a static audit. Use commands, a browser, connectors, or additional agents according to need and availability.
+- Isolate checks. Temporary verification files and test data are acceptable. Preserve the user's changes. On a provided development or test environment, respect the permitted operations and isolate data and external effects. Deploying, running migrations, or reconfiguring shared environments requires separate authorization unless already granted.
+- Treat catalog patterns as leads. Establish the violation of expected behavior and show that the necessary conditions are reachable. Check the relevant safeguards.
+- Assess strength of evidence, severity, and fix priority separately. State unknown conditions explicitly. Priority can be conditional or undetermined.
+- Investigate one category at a time across the entire selected scope. Do not stop at a sample or a preset number of findings. An audit may yield no findings. Record unexamined areas in the coverage report.
 
-## 1. Зафиксируй рамки
+## 1. Establish the scope
 
-Используй сведения из запроса и текущего контекста. Повторно запрашивай только данные, без которых нельзя определить объект проверки или выполнить необходимое действие.
+Use the request and the existing context. Ask for more information only when it is essential to identify what to audit or to carry out a necessary action.
 
-| Параметр | Если пользователь не указал |
+| Parameter | Default if the user does not specify |
 | --- | --- |
-| Репозиторий | Используй репозиторий, в котором уже работаешь. |
-| Версия: SHA, MR/PR, ветка, тег или рабочая копия | Проверяй текущую рабочую копию; зафиксируй базовый SHA и наличие и состав локальных изменений. |
-| Область: весь срез, модули/папки или diff | Проверяй весь репозиторий в выбранной версии. |
-| Категории проверок | Выбери все применимые категории из каталога. |
-| Доступные среды и ограничения — опционально | Выполняй статический анализ и доступные изолированные локальные проверки. |
+| Repository | Use the repository where you are already working. |
+| Revision (SHA, MR/PR, branch, tag, or working tree) | Audit the current working tree. Record the base SHA and whether there are local changes, including what they contain. |
+| Scope (entire snapshot, modules or directories, or diff) | Audit the entire repository at the selected revision. |
+| Audit categories | Select every applicable category from the catalog. |
+| Available environments and constraints (optional) | Use static analysis and available isolated local checks. |
 
-Разреши выбранную ветку, тег или MR/PR в конкретный SHA в начале аудита. Зафиксируй, какая версия MR/PR проверяется; по умолчанию используй его исходную ветку на зафиксированном head SHA. Не заменяй указанный пользователем срез более свежим.
+Resolve a selected branch, tag, or MR/PR to a specific SHA at the start. Record which revision of the MR/PR you are auditing. By default, use its source branch at the recorded head SHA. Keep the snapshot the user specified even if a newer revision becomes available.
 
-MR/PR выбирает версию кода. Для аудита только изменений нужна явно заданная область diff: зафиксируй base/head и способ сравнения. Читай связанный код для понимания поведения изменений; связывай находки с выбранной областью.
+An MR/PR selects the code revision. Auditing only its changes requires an explicit request to review the diff. Record the base and head revisions and the comparison method. Read related code to understand the behavior of the changes and tie findings to the selected scope.
 
-Для локальных изменений отдельно учитывай staged, unstaged и относящиеся к области новые файлы; ссылка на базовый SHA не описывает эти изменения. Работай с устойчивым срезом, не смешивай результаты разных версий. Если исходники изменились во время аудита, установи затронутую часть проверки и её применимость.
+For local changes, account separately for staged changes, unstaged changes, and relevant untracked files. A base SHA alone cannot identify them. Work from a stable snapshot. If the source changes during the audit, identify which checks are affected and whether their results still apply.
 
-По доступным материалам кратко установи назначение продукта и ожидаемое поведение выбранной версии. Дополнительные сведения о нагрузке, важности сценариев и восстановлении исследуй по необходимости для конкретных находок. Не требуй предварительно заполнять описание использования продукта.
+Use the available material to establish briefly what the product does and how the selected revision is expected to behave. Investigate load, the importance of a scenario, and recovery options as specific findings warrant. Proceed without requiring the user to fill out a product usage description.
 
-Если предоставлен стенд, установи его версию, назначение и доступные проверки. Результат на другой или неизвестной версии квалифицируй отдельно и обоснуй применимость к выбранному коду. Недоступность среды обозначь как ограничение и продолжай доступный анализ.
+For a provided environment, establish its revision, purpose, and available checks. Report results from a different or unknown revision separately and justify their applicability to the selected code. Record an unavailable environment as a limitation and continue with the analysis you can perform.
 
-## 2. Выбери категории и спланируй покрытие
+## 2. Select categories and plan coverage
 
-Прочитай [каталог категорий](references/categories.md). Проверь категории, указанные пользователем, включая собственные задачи пользователя; если список не задан, выбери все применимые из каталога. Для неприменимой категории укажи основание.
+Read the [category catalog](references/categories.md). Investigate the categories the user requested, including custom checks. If the user supplied no list, select all applicable catalog categories. Explain why any category is inapplicable.
 
-Определи части кодовой базы и пути выполнения, относящиеся к каждой выбранной категории. Учитывай связанные исходники, конфигурацию, схемы данных и существующие тесты по их влиянию на проверяемое поведение. Поиск совпадений используй для навигации; выводы делай после анализа соответствующей реализации.
+Identify the parts of the codebase and execution paths relevant to each selected category. Include related source, configuration, data schemas, and existing tests according to their effect on the behavior under review. Use search matches to navigate, then inspect the implementation before drawing conclusions.
 
-Зафиксируй порядок категорий и карту покрытия: что предстоит проверить, что проверено и что недоступно. При существенных пробелах обозначай частичное покрытие; не объявляй аудит исчерпывающим за пределами выполненной проверки.
+Record the category order and track what remains to be checked, what has been checked, and what is inaccessible. Mark coverage as partial where material gaps remain. Limit any claim of exhaustive coverage to the work actually completed.
 
-## 3. Исследуй одну категорию и проверь кандидатов
+## 3. Investigate one category and verify candidate findings
 
-Проследи относящиеся к категории реализации во всей выбранной области. Для каждого потенциального нарушения:
+Trace the implementations relevant to the category throughout the selected scope. For each possible violation:
 
-1. **Обоснуй подозрение:** какое поведение ожидается, на чём основано это ожидание, что может нарушиться и при каких условиях.
-2. **Проверь возможное опровержение:** есть ли связанные участки кода или механизмы, которые предотвращают проблему либо объясняют допустимость такого поведения.
-3. **Разреши конкретную неопределённость:** выбери достаточный анализ кода или адресную проверку в доступной среде.
-4. **Заверши проверку кандидата**, когда свидетельств достаточно для вывода. Если существенную предпосылку невозможно проверить доступными средствами, сохрани находку как гипотезу, укажи недостающее свидетельство и следующий шаг.
+1. **Explain the suspicion.** What behavior is expected, what establishes that expectation, what could go wrong, and under which conditions?
+2. **Look for counterevidence.** Check related code and mechanisms that could prevent the failure or explain why the behavior is acceptable.
+3. **Resolve the specific uncertainty.** Choose sufficient code analysis or a targeted check in an available environment.
+4. **Conclude the investigation** once the evidence supports a determination. If a material prerequisite cannot be verified with the available means, keep the finding as a hypothesis and identify the missing evidence and the next step.
 
-Выбирай проверки по конкретному вопросу. Не требуй запуска тестов, если достаточная причинная цепочка уже установлена кодом. Ошибки подготовки среды отличай от проявления дефекта продукта.
+Choose checks that answer the question at hand. A causal chain established by the code can be sufficient without running tests. Distinguish environment setup failures from product defects.
 
-После проверки кандидата выполни оценку из следующего раздела. Переходи к следующей категории после завершения её доступного объёма и фиксации результатов и пробелов. Блокировка отдельной проверки не останавливает остальной доступный аудит.
+Assess each candidate using the next section. Move on to the next category once you have examined the accessible scope of the current one and recorded results and gaps. Continue the rest of the audit if an individual check is blocked.
 
-## 4. Оцени результат
+## 4. Assess the finding
 
-Перед первой классификацией кандидата прочитай [правила оценки](references/assessment.md). Раздели дефекты, гипотезы, улучшения и отклонённые подозрения; назначь доказанность, серьёзность и приоритет по этим правилам.
+Read the [assessment rules](references/assessment.md) before classifying the first candidate. Distinguish defects, hypotheses, improvements, and ruled-out suspicions. Apply the evidence, severity, and priority criteria in that reference.
 
-Для существенных предпосылок укажи источник. При нехватке контекста сохрани условный или неопределённый приоритет и конкретный способ уточнения. У гипотез отдельно обозначь срочность проверки. Учитывай зрелость продукта через конкретные сценарии, объёмы, требования и способы восстановления.
+Cite the source for each material prerequisite. Where context is missing, give a conditional or undetermined priority and a concrete way to resolve the uncertainty. For hypotheses, state the urgency of verification separately. Account for product maturity through specific use cases, volumes, requirements, and recovery options.
 
-## 5. Подготовь отчёт
+## 5. Prepare the report
 
-Прочитай [формат отчёта](references/report-format.md). Объедини дубликаты, раздели независимые причины и сверь выводы с фактическим покрытием. Укажи точный срез, доказательства, ограничения и следующие действия.
+Read the [report format](references/report-format.md). Consolidate duplicates, separate independent causes, and check that the conclusions match the actual coverage. State the exact snapshot, evidence, limitations, and next actions.
 
-При последующем уточнении контекста пересмотри затронутые оценки, сохраняя ID находок. Повторяй те проверки, результат которых зависит от новых сведений.
+If the user later clarifies the context, reassess affected findings and preserve their IDs. Repeat any checks whose results depend on the new information.
 
-## Рабочие записи и продолжение
+## Working notes and resuming the audit
 
-Сохраняй прогресс доступным способом: в рабочей памяти агента или временном файле вне устанавливаемой папки скилла. Фиксируй:
+Keep progress in the agent's working context or in a temporary file outside the installable skill directory. Record:
 
-- Репозиторий, срез, область, среды; выбранные категории и статус их покрытия.
-- Для кандидата: ID и категории, место в коде, ожидаемое поведение и его источник, условия, последствия, доказательства и проверенные защиты, неизвестные предпосылки, оценку и следующий шаг.
-- Выполненные проверки и их результаты, препятствия и оставшуюся работу.
+- The repository, snapshot, scope, environments, selected categories, and coverage status for each.
+- For each candidate, its ID and categories, code location, expected behavior and its source, conditions, consequences, evidence, safeguards checked, unknown prerequisites, assessment, and next step.
+- Checks performed and their results, blockers, and remaining work.
 
-При возобновлении восстанови эти записи, сверь версию и продолжай с незавершённого места. Справочники читай в указанные моменты; повторно обращайся к нужному файлу, если его правила больше недоступны в контексте.
+When resuming, recover these notes, verify the revision, and continue where you left off. Read the references at the points indicated above. Reopen a reference when its rules are no longer available in context.

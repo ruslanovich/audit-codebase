@@ -1,66 +1,66 @@
 # Audit Codebase
 
-Скилл для аудита кодовой базы в **Codex и Claude Code**. Последовательно проверяет код по выбранным [категориям проверок](audit-codebase/references/categories.md), исследует подозрения и готовит отчёт с доказательствами, последствиями и приоритетами исправления.
+A codebase audit skill for **Codex and Claude Code**. It works through the selected [audit categories](audit-codebase/references/categories.md) in turn, investigates suspected defects, and reports the evidence, impact, and fix priority for its findings.
 
-В каталоге 12 категорий: от **implicit state machines** и согласованности данных до прав доступа, параллельного выполнения и отмены асинхронных задач. Доказанность, серьёзность последствий и приоритет оцениваются отдельно; неизвестные условия сохраняются в отчёте.
+The catalog covers 12 categories, from **implicit state machines** and data consistency to access control, concurrency, and cancellation of asynchronous tasks. The skill assesses strength of evidence, severity, and fix priority separately. The report records which conditions remain unknown.
 
-## Установка и вызов
+## Install and invoke the skill
 
-Скопируйте папку `audit-codebase` целиком, вместе с `references`, в один из каталогов:
+Copy the entire `audit-codebase` folder, including `references`, to one of the following locations.
 
-| Агент | Для одного проекта | Для всех локальных проектов |
+| Agent | For one project | For all local projects |
 | --- | --- | --- |
-| Codex | `<проект>/.agents/skills/audit-codebase/` | `~/.agents/skills/audit-codebase/` |
-| Claude Code | `<проект>/.claude/skills/audit-codebase/` | `~/.claude/skills/audit-codebase/` |
+| Codex | `<project>/.agents/skills/audit-codebase/` | `~/.agents/skills/audit-codebase/` |
+| Claude Code | `<project>/.claude/skills/audit-codebase/` | `~/.claude/skills/audit-codebase/` |
 
-Например, клонируйте репозиторий и возьмите из него папку скилла:
+For example, clone the repository and copy the skill folder from it.
 
 ```sh
 git clone https://github.com/ruslanovich/audit-codebase.git
 ```
 
-**Codex:**
+**Codex**
 
 ```text
-$audit-codebase Проведи аудит текущего репозитория на коммите <SHA>.
+$audit-codebase Audit the current repository at commit <SHA>.
 ```
 
-**Claude Code:**
+**Claude Code**
 
 ```text
-/audit-codebase Проведи аудит текущего репозитория на коммите <SHA>.
+/audit-codebase Audit the current repository at commit <SHA>.
 ```
 
-Используется общий [формат Agent Skills](https://agentskills.io/specification). Папка скилла одинакова для обоих агентов. Пути и способы вызова описаны в документации [Codex](https://learn.chatgpt.com/docs/build-skills) и [Claude Code](https://code.claude.com/docs/en/skills).
+Both agents use the same skill folder and the [Agent Skills format](https://agentskills.io/specification). For installation paths and invocation details, see the [Codex documentation](https://learn.chatgpt.com/docs/build-skills) and the [Claude Code documentation](https://code.claude.com/docs/en/skills).
 
-## Что указать при запуске
+## What to specify
 
-Указывайте сведения, которых ещё нет в контексте агента, и отличия от значений по умолчанию.
+Supply information the agent does not already have and specify any choices that differ from the defaults.
 
-| Параметр | Что можно указать | Если не указано |
+| Parameter | What you can specify | Default |
 | --- | --- | --- |
-| **Репозиторий** | URL или локальную папку. | Репозиторий, в котором агент уже работает. |
-| **Версия** | SHA, MR/PR, ветку, тег или рабочую копию с локальными изменениями. | Текущая рабочая копия с фиксацией базового SHA и локальных изменений. |
-| **Область аудита** | Весь срез, модули/папки или изменения относительно другой версии. | Весь репозиторий в выбранной версии. |
-| **Категории проверок** | Пункты [каталога](audit-codebase/references/categories.md) или собственные задачи. | Все применимые категории из каталога. |
-| **Доступные среды и ограничения — опционально** | Dev/test-стенд и разрешённые проверки, например функциональные проверки на тестовых данных без нагрузочных тестов. | Статический анализ и доступные изолированные локальные проверки. |
+| **Repository** | URL or local directory. | The repository where the agent is working. |
+| **Revision** | Commit SHA, merge request or pull request (MR/PR), branch, tag, or working tree with local changes. | The current working tree. The agent records the base SHA and local changes. |
+| **Audit scope** | The entire snapshot, selected modules or directories, or changes relative to another revision. | The entire repository at the selected revision. |
+| **Audit categories** | Entries from the [catalog](audit-codebase/references/categories.md) or checks of your own. | All applicable categories in the catalog. |
+| **Available environments and constraints** (optional) | A development or test environment and the permitted checks, such as functional checks on test data with load testing excluded. | Static analysis and available isolated local checks. |
 
-**MR/PR выбирает версию кода.** Для проверки только его изменений явно напишите «только diff этого MR/PR». Агент фиксирует конкретные версии и область сравнения в отчёте.
+**An MR/PR selects the revision to audit.** To limit the audit to its changes, explicitly request “only the diff of this MR/PR.” The agent records the exact revisions and comparison scope in the report.
 
-## Как проходит аудит
+## How the audit works
 
-Агент фиксирует рамки, выбирает категории и проходит их по одной во всей выбранной области. Для каждой потенциальной находки проверяет ожидаемое поведение, условия возникновения и механизмы, способные предотвратить проблему. Проверки в доступной среде выполняются по необходимости и изолированно. Исправление продуктового кода выполняется отдельной задачей.
+The agent establishes the scope, selects the categories, and examines the full scope one category at a time. For each suspected defect, it checks the expected behavior, the conditions needed for failure, and any mechanisms that could prevent it. It runs isolated checks in an available environment when needed. Fixing product code is a separate task.
 
-Основной [SKILL.md](audit-codebase/SKILL.md) управляет процессом. Дополнительные материалы читаются в нужный момент:
+[SKILL.md](audit-codebase/SKILL.md) defines the workflow. The agent consults each reference when it needs it.
 
-| Файл | Когда используется |
+| File | When to use it |
 | --- | --- |
-| [categories.md](audit-codebase/references/categories.md) | При выборе категорий и планировании покрытия. |
-| [assessment.md](audit-codebase/references/assessment.md) | Перед первой оценкой находки. |
-| [report-format.md](audit-codebase/references/report-format.md) | При подготовке отчёта. |
+| [categories.md](audit-codebase/references/categories.md) | When choosing categories and planning coverage. |
+| [assessment.md](audit-codebase/references/assessment.md) | Before assessing the first finding. |
+| [report-format.md](audit-codebase/references/report-format.md) | When preparing the report. |
 
-## Результат
+## What you get
 
-Отчёт содержит дефекты с доказательствами, отдельные гипотезы и улучшения, серьёзность последствий, приоритет исправления и следующие действия. По каждой категории отражается фактическое покрытие и ограничения проверки.
+The report presents defects with supporting evidence, lists hypotheses and improvements separately, and gives severity, fix priority, and next steps. It records actual coverage and limitations for each category.
 
-Если для приоритизации недостаточно сведений, агент даёт условную оценку или оставляет приоритет неопределённым. После отчёта можно уточнить условия использования продукта и попросить пересмотреть затронутые оценки.
+When the available information is insufficient to prioritize a fix, the agent gives a conditional assessment or leaves the priority undetermined. After reading the report, you can clarify how the product is used and ask the agent to revisit the affected assessments.

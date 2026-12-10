@@ -1,66 +1,66 @@
-# Формат отчёта
+# Report format
 
-Прочитай перед подготовкой отчёта. Пиши на языке пользователя. Используй уже установленные оценки; сохраняй неопределённость там, где свидетельств недостаточно. Заполняй шаблон содержательными результатами, удаляй подсказки в угловых скобках и пустые необязательные подразделы.
+Read this reference before preparing the report. Write in the user's language. Use the assessments already established and preserve uncertainty where evidence is insufficient. Fill in the template with substantive results. Remove the angle-bracketed prompts and any empty optional subsections.
 
-## Правила представления
+## Reporting rules
 
-- Включай в «Дефекты» находки, воспроизведённые в достижимом сценарии или обоснованные кодом. Гипотезы и улучшения показывай отдельно; их количество не включай в число дефектов.
-- Одна запись описывает одну причинную проблему. Объединяй дубликаты из разных категорий; разделяй независимые причины и исправления. Сохраняй ID при уточнении отчёта.
-- Для каждой находки укажи ожидаемое поведение и его основание, условия сбоя, наблюдаемый или выводимый результат и последствия для пользователя или системы. Существенные условия подтверждай источниками либо помечай как неизвестные.
-- Ссылайся на точные места кода в зафиксированном SHA. Если веб-ссылки недоступны, используй путь, строки и идентификатор среза; для локальных изменений укажи, что ссылка на SHA отражает только базовую версию.
-- Для воспроизведения укажи среду, проверенную версию, проверку и результат; обозначь существенные моки и ограничения. Синтетический сценарий или результат на другой версии требует обоснования применимости к проверяемому коду.
-- Кратко объясняй приоритет через конкретные условия. Для гипотез отделяй срочность проверки от приоритета исправления. Для улучшения без установленного дефекта укажи «дефект не установлен» и обоснуй ожидаемую пользу; серьёзность ущерба может быть неприменима.
-- В «Следующий шаг» помещай минимальное действие: проверить недостающую предпосылку либо исправить причину, с критерием проверки результата. Дополнительную карточку после таблицы добавляй только для причинной связи, которую таблица не объясняет достаточно ясно.
-- Отражай фактическое покрытие. «Проверено» означает завершённую проверку категории во всей выбранной области. При выборке, недоступном коде или существенных пробелах используй «частично»; для остальных случаев — «не проверено» или «неприменимо» с причиной. «Дефектов не выявлено» относится только к указанному покрытию.
-- При аудите diff показывай находки, относящиеся к выбранным изменениям; связанный код используй для проверки их поведения. Существенную проблему за пределами области пометь отдельно с указанием, что она не входит в выполненный аудит.
-- При получении новых сведений обновляй затронутые выводы и приоритеты, указывай основание пересмотра. Повторяй проверки, результат которых зависит от этих сведений.
+- Include findings under **Defects** when reproduced in a reachable scenario or established from code. List hypotheses and improvements separately and exclude them from the defect count.
+- Use one entry per underlying cause. Merge duplicates across categories and separate independent causes and fixes. Preserve finding IDs when revising the report.
+- For each finding, state the expected behavior and its basis, the failure conditions, the observed or inferred result, and the impact on the user or system. Cite sources for material conditions or mark them as unknown.
+- Link to exact code locations at the recorded commit SHA. When web links are unavailable, give the path, lines, and snapshot identifier. For local changes, explain that a commit link shows only the base revision.
+- For a reproduction, state the environment, revision tested, check performed, and result. Identify material mocks and limitations. Explain why a synthetic scenario or a result from a different revision applies to the code under review.
+- Justify priority briefly using specific conditions. For a hypothesis, distinguish verification urgency from fix priority. For an improvement with no established defect, write “No defect established” and explain the expected benefit. Severity of harm may be inapplicable.
+- Under **Next step**, give the smallest action that will verify a missing prerequisite or fix the cause, together with a criterion for checking the result. Add a detail block after the table only when the causal chain needs more explanation than the table provides.
+- Report actual coverage. Use **Checked** when you have examined a category throughout the selected scope. Use **Partial** for sampling, inaccessible code, or material gaps. Otherwise, use **Unchecked** or **Not applicable** and give the reason. A statement that no defects were found applies only to the coverage reported.
+- For a diff audit, present findings attributable to the selected changes. Use related code to verify their behavior. Identify any significant out-of-scope issue separately and state that it falls outside the completed audit.
+- When new information becomes available, update affected conclusions and priorities and explain why they changed. Repeat checks whose results depend on that information.
 
-## Шаблон
+## Template
 
 ```markdown
-# Аудит кодовой базы
+# Codebase audit
 
-## 1. Рамки аудита
+## 1. Audit scope
 
-- Репозиторий и версия: <репозиторий, SHA; локальные изменения, если есть>.
-- Область: <весь срез, модули или diff с указанием базы сравнения>.
-- Категории: <выбранные категории; исключения с причинами — в покрытии>.
-- Среды: <статический анализ, локальные проверки, предоставленные стенды и их версии>.
-- Существенные условия и ограничения: <подтверждённые условия со ссылками, неизвестные предпосылки и ограничения проверки>.
+- Repository and revision: <repository, SHA, and local changes if any>.
+- Scope: <entire snapshot, modules, or diff with comparison base>.
+- Categories: <selected categories, with exclusions and reasons listed under coverage>.
+- Environments: <static analysis, local checks, and any provided environments with their revisions>.
+- Material conditions and limitations: <confirmed conditions with references, unknown prerequisites, and limits of the checks>.
 
-## 2. Дефекты
+## 2. Defects
 
-<Коротко: число дефектов и наиболее значимые последствия. При отсутствии находок укажи это с учётом покрытия.>
+<Briefly state the number of defects and the most significant impacts. If none were found, qualify that conclusion by the coverage achieved.>
 
-| ID | Находка и доказательства | Доказанность | Последствия и серьёзность | Приоритет исправления и условия | Следующий шаг |
+| ID | Finding and evidence | Strength of evidence | Impact and severity | Fix priority and conditions | Next step |
 | --- | --- | --- | --- | --- | --- |
-| <ID> | <нарушение, условия, основание ожидания и ссылки> | <оценка> | <последствия и оценка> | <приоритет, обоснование, неизвестные условия> | <действие и критерий результата> |
+| <ID> | <violation, conditions, basis for the expectation, and references> | <evidence level> | <impact and severity rating> | <priority, rationale, and unknown conditions> | <action and criterion for checking the result> |
 
-## 3. Гипотезы и улучшения
+## 3. Hypotheses and improvements
 
-### Гипотезы
+### Hypotheses
 
-| ID | Находка и доказательства | Доказанность | Последствия и серьёзность | Приоритет исправления и условия | Следующий шаг |
+| ID | Finding and evidence | Strength of evidence | Impact and severity | Fix priority and conditions | Next step |
 | --- | --- | --- | --- | --- | --- |
-| <ID> | <подозрение, свидетельства и недостающая предпосылка> | Гипотеза | <условные последствия и оценка> | <условный приоритет или «не определён»> | <проверка, её срочность и критерий результата> |
+| <ID> | <suspicion, evidence, and missing prerequisite> | Hypothesis | <conditional impact and severity rating> | <conditional priority or “Undetermined”> | <check, urgency, and criterion for checking the result> |
 
-### Улучшения
+### Improvements
 
-| ID | Находка и доказательства | Доказанность | Последствия и серьёзность | Приоритет исправления и условия | Следующий шаг |
+| ID | Finding and evidence | Strength of evidence | Impact and severity | Fix priority and conditions | Next step |
 | --- | --- | --- | --- | --- | --- |
-| <ID> | <предложение и основания ожидаемой пользы> | Дефект не установлен | <ожидаемая польза; серьёзность ущерба, если применима> | <обоснованный приоритет или «не определён»> | <действие и критерий пользы> |
+| <ID> | <proposal and basis for the expected benefit> | No defect established | <expected benefit and severity of harm if applicable> | <justified priority or “Undetermined”> | <action and criterion for checking the benefit> |
 
-## 4. Покрытие и ограничения
+## 4. Coverage and limitations
 
-| Категория | Статус | Охваченная область и способ проверки | Пробелы или причина неприменимости |
+| Category | Status | Scope examined and verification method | Gaps or reason the category is inapplicable |
 | --- | --- | --- | --- |
-| <категория> | <проверено / частично / не проверено / неприменимо> | <модули, пути выполнения, анализ или проверки> | <что осталось и почему> |
+| <category> | <Checked / Partial / Unchecked / Not applicable> | <modules, execution paths, analysis, or checks> | <what remains and why> |
 
-<Кратко перечисли выполненные проверки и результаты. Отдельно укажи проверки, которые не запустились или не завершились из-за среды, и влияние этого ограничения на выводы.>
+<Briefly list the checks performed and their results. Identify checks that could not start or finish because of environment issues and explain how this limits the conclusions.>
 
-<При наличии значимых отклонённых подозрений или подтверждённых допустимых ограничений кратко укажи их и основания вывода.>
+<If relevant, briefly record significant suspicions that were ruled out or confirmed acceptable limitations, together with the reasoning.>
 
-## 5. Уточнения
+## 5. Questions for clarification
 
-<До трёх вопросов при необходимости. Для каждого укажи, какую находку, оценку или следующий шаг изменит ответ.>
+<Ask up to three questions if needed. For each, state which finding, assessment, or next step the answer would change.>
 ```
