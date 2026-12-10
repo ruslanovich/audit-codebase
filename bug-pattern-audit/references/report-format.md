@@ -18,7 +18,7 @@ Read this reference before preparing the report. Write in the user's language. U
 ## Template
 
 ```markdown
-# Codebase audit
+# Bug Pattern Audit
 
 ## 1. Audit scope
 
