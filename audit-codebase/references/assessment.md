@@ -1,77 +1,77 @@
-# Оценка находок
+# Assessing findings
 
-Прочитай этот файл перед первой оценкой находки. Оцени доказанность, серьёзность последствий и приоритет исправления независимо. Для существенных условий укажи источник; неизвестные условия сохраняй явно.
+Read this reference before assessing the first finding. Assess strength of evidence, severity, and fix priority independently. Cite sources for material conditions and identify any that remain unknown.
 
-## Вид результата
+## Type of finding
 
-- Считай дефектом установленное нарушение ожидаемого поведения в поддерживаемом сценарии. Укажи основание ожидания: требование, контракт, документацию, согласованное поведение или обоснованный инвариант.
-- Если вывод зависит от существенной непроверенной предпосылки, сохрани гипотезу и способ её проверки.
-- Возможность упростить код или повысить запас производительности без установленного нарушения оформи как улучшение. Принятое ограничение отметь вместе с его основанием.
-- Наличие дублирования, кеша, неявного состояния, повторного запроса или фоновой задачи само по себе не устанавливает дефект.
+- Classify a finding as a defect when the evidence establishes a violation of expected behavior in a supported scenario. Identify what establishes the expectation, such as a requirement, contract, documentation, agreed behavior, or justified invariant.
+- If the conclusion depends on a material unverified assumption, keep it as a hypothesis and state how to test it.
+- Classify an opportunity to simplify code or increase performance headroom as an improvement when no violation has been established. Record an accepted limitation together with the basis for accepting it.
+- Duplication, a cache, implicit state, a repeated request, or a background task alone does not establish a defect.
 
-## Доказанность
+## Strength of evidence
 
-| Степень | Критерий | Что зафиксировать |
+| Level | Criterion | What to record |
 | --- | --- | --- |
-| **Воспроизведено** | В доступной среде показано нарушение в достижимом сценарии. | Условия, действия, ожидаемый и фактический результат, версию, среду, уровень проверки и существенные подмены зависимостей. |
-| **Обосновано кодом** | Прослежена достижимая причинная цепочка от условий запуска до нарушения; проверены связанные защитные механизмы. | Места в коде, основание ожидаемого поведения, необходимые условия и объяснение, почему имеющиеся защиты не предотвращают сбой. |
-| **Гипотеза** | Существенная предпосылка или звено причинной цепочки остаётся непроверенным. | Известные свидетельства, конкретный пробел и следующий шаг, который подтвердит либо опровергнет подозрение. |
+| **Reproduced** | A check in an available environment demonstrated the violation in a reachable scenario. | Conditions, actions, expected and actual results, revision, environment, level at which the check ran, and any material dependency substitutions. |
+| **Established from code** | The analysis traces a reachable causal chain from the triggering conditions to the violation and accounts for the relevant safeguards. | Code locations, the basis for the expectation, necessary conditions, and why the safeguards fail to prevent the problem. |
+| **Hypothesis** | A material prerequisite or link in the causal chain remains unverified. | Available evidence, the specific gap, and the next step that could confirm or rule out the suspicion. |
 
-Обоснованного анализа кода достаточно для признания дефекта. Не требуй обязательного воспроизведения или зарегистрированного инцидента.
+Sufficient code analysis can establish a defect without a reproduction or a recorded incident.
 
-Если причинная цепочка установлена, неизвестная частота или важность сценария влияет на приоритет. Степень доказанности определяется свидетельствами о самом нарушении.
+Once the causal chain is established, uncertainty about how often the scenario occurs or how important it is affects priority. Rate the strength of the evidence from what is known about the violation itself.
 
-Синтетический тест и моки подтверждают только проверенные ими свойства. Если они заменили существенную предпосылку, отдельно установи её достижимость в продукте. Проверка другой версии также требует обоснования применимости к выбранному срезу.
+Synthetic tests and mocks establish only the properties they exercise. If a test substitutes for a material prerequisite, establish separately that the condition is reachable in the product. When a check ran on a different revision, explain why its result applies to the selected snapshot.
 
-## Серьёзность последствий
+## Severity
 
-Оцени ущерб **при возникновении сбоя**. Назови затронутый сценарий, данные или пользователей, масштаб и возможность восстановления. Частоту возникновения учитывай отдельно при определении приоритета.
+Assess the harm **if the failure occurs**. Identify the affected scenario, data, or users, the extent of the impact, and whether recovery is possible. Consider frequency separately when assigning priority.
 
-| Серьёзность | Критерий |
+| Severity | Criterion |
 | --- | --- |
-| **Высокая** | Существенная потеря или раскрытие данных, значительный ущерб либо длительная блокировка ключевого сценария. |
-| **Средняя** | Нарушение ограниченного сценария, неверный результат или потеря действия с доступным восстановлением. |
-| **Низкая** | Локальное неудобство, ухудшение диагностики или небольшой расход ресурсов с ограниченными последствиями. |
-| **Не определена** | Не хватает сведений о характере или масштабе последствий. Укажи недостающие данные; допустима условная оценка. |
+| **High** | Substantial data loss or disclosure, significant harm, or prolonged disruption of a key scenario. |
+| **Medium** | Disruption of a limited scenario, an incorrect result, or a lost action for which recovery is available. |
+| **Low** | A local inconvenience, impaired diagnostics, or minor resource consumption with limited consequences. |
+| **Undetermined** | Information about the nature or extent of the impact is missing. Identify what is missing. A conditional assessment is acceptable. |
 
-Для гипотез описывай последствия как возможные. Отделяй установленный эффект от предполагаемого продолжения цепочки. Уточняй границы: отказ одной функции не означает отказ всего продукта.
+For hypotheses, describe the impact as possible. Distinguish established effects from further consequences that are still conjectural. State the scope precisely. Failure of one feature alone does not establish failure of the entire product.
 
-## Приоритет исправления
+## Fix priority
 
-Сначала установи существенные для находки условия по доступным материалам:
+Use the available material to establish the conditions relevant to the finding.
 
-1. В каком поддерживаемом сценарии возникает сбой и насколько этот сценарий важен пользователям?
-2. Достижимы ли необходимые условия в рассматриваемом использовании? Есть ли сведения о частоте или повторяемости?
-3. Каков масштаб последствий, как долго они сохраняются и обратимы ли они?
-4. Есть ли подтверждённый обходной путь или восстановление, приемлемые для этого использования?
-5. Какие неизвестные условия способны изменить решение об исправлении?
+1. In which supported scenario does the failure occur, and how important is that scenario to users?
+2. Can the necessary conditions arise in the usage under consideration? What evidence is there about frequency or recurrence?
+3. How extensive are the effects, how long do they last, and are they reversible?
+4. Is there a verified workaround or recovery procedure acceptable for this use?
+5. Which unknown conditions could change the decision to fix the issue?
 
-Не назначай числовые вероятности без данных и не вычисляй приоритет из произвольных баллов. Обоснуй его короткой связью между сценарием, последствиями и восстановлением.
+Avoid numerical probabilities without data and arbitrary scoring formulas. Briefly explain the priority in terms of the scenario, impact, and recovery options.
 
-| Приоритет | Критерий |
+| Priority | Criterion |
 | --- | --- |
-| **P0 — немедленно** | Подтверждён продолжающийся критический ущерб или остановка основной работы продукта; требуется немедленное вмешательство. |
-| **P1 — ближайшие работы** | Серьёзный ущерб достижим в текущем использовании, приемлемого обходного пути или восстановления нет. |
-| **P2 — планово** | Значимое нарушение ограниченного сценария либо проблема, последствия которой можно приемлемо сдержать или восстановить. |
-| **P3 — низкий** | В текущих сценариях последствия незначительны, исправление можно отложить. |
-| **Не определён** | Для выбора приоритета недостаточно существенных сведений. Перечисли условия, от которых зависит решение. |
+| **P0 — immediate** | Ongoing critical harm or a halt to the product's core operation has been confirmed. Immediate intervention is necessary. |
+| **P1 — next up** | Serious harm is reachable in current use and there is no acceptable workaround or recovery. |
+| **P2 — planned** | A significant failure affects a limited scenario, or its effects can be acceptably contained or recovered from. |
+| **P3 — low** | The impact in current scenarios is minor and the fix can be deferred. |
+| **Undetermined** | Material information needed to choose a priority is missing. List the conditions on which the decision depends. |
 
-Высокая серьёзность последствий не задаёт приоритет автоматически. Низкая доказанность также не означает низкую срочность проверки.
+High severity alone does not determine priority. A hypothesis backed by limited evidence can still require urgent verification.
 
-Учитывай зрелость продукта через конкретные сценарии, объёмы, требования и способы восстановления. Само обозначение «MVP», «пилот» или «production» не задаёт приоритет.
+Account for product maturity through specific scenarios, volumes, requirements, and recovery options. Labels such as “MVP,” “pilot,” or “production” alone do not determine priority.
 
-Для производительности и роста хранения обоснуй нарушение измерениями или достаточным анализом затрат и поддерживаемых объёмов. Если нарушение не установлено, оформи риск как гипотезу либо улучшение. Если нарушение доказано, неизвестная текущая нагрузка влияет на приоритет и применимость к текущему использованию.
+For performance and storage growth, establish a violation through measurements or sufficient analysis of costs and supported volumes. If a violation remains unproven, classify the risk as a hypothesis or an improvement. Once a violation is established, uncertainty about current load affects its priority and applicability to current use.
 
-## Недостаток сведений и условная оценка
+## Missing information and conditional assessments
 
-Продолжай доступную проверку без обязательного предварительного опроса о продукте. Используй сведения из кода, конфигурации, документации и предоставленной среды с указанием их применимости. Различай поддерживаемые возможности, известную текущую конфигурацию и планируемые режимы.
+Proceed with the checks you can perform without requiring a preliminary product questionnaire. Use evidence from code, configuration, documentation, and the provided environment, stating where it applies. Distinguish supported capabilities, the known current configuration, and planned modes of operation.
 
-Если условия существенно меняют решение, укажи условную оценку:
+When conditions materially affect the decision, give a conditional assessment.
 
-> Предварительно P1 при условии X; при Y — P3. Неизвестно Z. Для уточнения нужно проверить Z.
+> Provisionally P1 under condition X, or P3 under condition Y. Z is unknown. Check Z to resolve the priority.
 
-Подставляй конкретные условия и обоснования. Если их нельзя сформулировать, оставь приоритет неопределённым. Для подтверждённого будущего режима укажи условие готовности: «исправить до включения X».
+Supply concrete conditions and reasons. If you cannot state them, leave the priority undetermined. For a confirmed future mode of operation, state the readiness condition, for example “fix before enabling X.”
 
-У гипотез отдельно укажи срочность **проверки**: немедленно, в ближайшей работе или планово — с основанием. Приоритет **исправления** оставь неопределённым либо условным, пока не проверены необходимые предпосылки. Не включай гипотезы в количество установленных дефектов.
+For a hypothesis, state how urgently it needs **verification** (immediately, next up, or as planned work) and why. Leave the **fix** priority undetermined or conditional until the necessary prerequisites have been verified. Exclude hypotheses from the confirmed defect count.
 
-После получения дополнительного контекста или свидетельств пересмотри затронутые оценки. Сохрани идентификатор находки и коротко укажи, какое новое сведение изменило вывод.
+When further context or evidence becomes available, reassess the affected findings. Preserve each finding's ID and state briefly which new information changed the conclusion.
